@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор импорта авто из Японии, Китая и Кореи — полный расчёт</title>
+    <meta name="description" content="Рассчитайте полную стоимость импорта автомобиля из Японии, Китая или Кореи: цена в местной валюте, логистика по стране экспортёра, таможенная пошлина, утильсбор, услуги брокера и доставка по России.">
+    <meta property="og:title" content="Калькулятор импорта авто: Япония, Китай, Корея">
+    <meta property="og:description" content="Полный расчёт стоимости авто с учётом таможни, логистики, брокера и утильсбора.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚗</text></svg>">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f5f7fa 0%, #e9eef5 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .site-header {
+            max-width: 1050px;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .site-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 8px 0 4px;
+            color: #0b1e33;
+            letter-spacing: -0.5px;
+        }
+        .site-header p {
+            font-size: 15px;
+            color: #4a5f73;
+            margin: 0;
+        }
+        .calculator {
+            max-width: 1050px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 32px 36px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        .subhead {
+            font-size: 15px;
+            color: #4a5f73;
+            margin-bottom: 28px;
+            border-left: 4px solid #2e7eb0;
+            padding-left: 16px;
+            background: #f0f6fd;
+            border-radius: 0 12px 12px 0;
+            line-height: 1.4;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 32px;
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 16px;
+        }
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e3b5c;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        input, select {
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 1.5px solid #cfddee;
+            font-size: 15px;
+            background: #ffffff;
+            transition: 0.2s;
+            outline: none;
+            width: 100%;
+        }
+        input:focus, select:focus {
+            border-color: #2e7eb0;
+            box-shadow: 0 0 0 4px rgba(46, 126, 176, 0.15);
+        }
+        .country-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 28px;
+            background: #eef4fa;
+            padding: 6px;
+            border-radius: 60px;
+        }
+        .country-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 16px;
+            background: transparent;
+            color: #3e5a73;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .country-btn.active {
+            background: #ffffff;
+            color: #0b1e33;
+            box-shadow: 0 6px 14px rgba(0, 30, 60, 0.12);
+        }
+        .country-flag {
+            font-size: 22px;
+            line-height: 1;
+        }
+        .inline-hint {
+            font-size: 12px;
+            color: #6f8aa5;
+            margin-top: 4px;
+            line-height: 1.35;
+        }
+        .currency-badge {
+            display: inline-block;
+            background: #2e7eb0;
+            color: white;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+        .rates-box {
+            background: #eef4fa;
+            border-radius: 20px;
+            padding: 16px 20px;
+            margin: 8px 0 20px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 20px;
+        }
+        .rates-box .field-group {
+            margin-bottom: 0;
+        }
+        .rates-title {
+            grid-column: 1 / -1;
+            font-size: 15px;
+            font-weight: 700;
+            color: #0b1e33;
+            margin-bottom: 4px;
+        }
+        .result-panel {
+            background: #0b1e33;
+            color: white;
+            border-radius: 24px;
+            padding: 24px 28px;
+            margin-top: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .result-item {
+            flex: 1 1 180px;
+            margin: 6px 0;
+        }
+        .result-label {
+            font-size: 13px;
+            color: #9bb8d4;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .result-value {
+            font-size: 24px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+        .result-value small {
+            font-size: 14px;
+            font-weight: 500;
+            color: #9bb8d4;
+            display: block;
+            margin-top: 2px;
+        }
+        .result-total {
+            background: #2e7eb0;
+            border-radius: 18px;
+            padding: 14px 24px;
+        }
+        .result-total .result-label {
+            color: #d4e6ff;
+        }
+        .btn-calc {
+            background: #2e7eb0;
+            border: none;
+            color: white;
+            padding: 16px 32px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 22px rgba(46, 126, 176, 0.4);
+            margin-top: 18px;
+            width: 100%;
+            letter-spacing: 0.3px;
+        }
+        .btn-calc:hover {
+            background: #1e6290;
+            transform: scale(1.01);
+        }
+        .note {
+            font-size: 13px;
+            color: #6482a0;
+            margin-top: 16px;
+            text-align: center;
+            border-top: 1px dashed #cdddec;
+            padding-top: 18px;
+            line-height: 1.5;
+        }
+        .site-footer {
+            max-width: 1050px;
+            width: 100%;
+            text-align: center;
+            font-size: 13px;
+            color: #7a8fa6;
+            margin: 18px 0 4px;
+            line-height: 1.5;
+        }
+        @media (max-width: 780px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .rates-box { grid-template-columns: 1fr; }
+            .calculator { padding: 24px 18px; }
+            .result-panel { flex-direction: column; align-items: stretch; }
+            .site-header h1 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <h1>🚗 Калькулятор импорта авто</h1>
+    <p>Япония · Китай · Корея — полный расчёт с таможней, логистикой и брокером</p>
+</header>
+
+<div class="calculator">
+    <div class="subhead">Цена и логистика в стране экспортёра — в местной валюте. Таможня, брокер и логистика по России — в рублях.</div>
+
+    <!-- Выбор страны -->
+    <div class="country-tabs">
+        <button class="country-btn active" data-country="japan"><span class="country-flag">🇯🇵</span> Япония</button>
+        <button class="country-btn" data-country="china"><span class="country-flag">🇨🇳</span> Китай</button>
+        <button class="country-btn" data-country="korea"><span class="country-flag">🇰🇷</span> Корея</button>
+    </div>
+
+    <!-- Основные поля -->
+    <div class="grid-2">
+        <!-- левая колонка: всё в местной валюте -->
+        <div>
+            <div class="field-group">
+                <label>💰 Стоимость авто <span class="currency-badge" id="priceCurrencyBadge">JPY</span></label>
+                <input type="number" id="carPrice" value="2200000" step="10000" min="0">
+                <div class="inline-hint" id="priceHint">Цена в йенах (JPY), как на аукционе/у продавца.</div>
+            </div>
+
+            <div class="field-group">
+                <label>🚢 Логистика в стране экспортёра <span class="currency-badge" id="logCurrencyBadge">JPY</span></label>
+                <input type="number" id="exportLogistics" value="180000" step="5000" min="0">
+                <div class="inline-hint" id="logHint">Аукционные сборы, доставка до порта, оформление — в местной валюте.</div>
+            </div>
+
+            <div class="field-group">
+                <label>📅 Возраст авто</label>
+                <select id="carAge">
+                    <option value="new">Новый (до 3 лет)</option>
+                    <option value="mid" selected>Средний (3–5 лет)</option>
+                    <option value="old">Старше 5 лет</option>
+                </select>
+            </div>
+
+            <div class="field-group">
+                <label>⚙️ Объём двигателя (см³)</label>
+                <input type="number" id="engineVolume" value="2000" step="100" min="0">
+            </div>
+
+            <div class="field-group">
+                <label>🐎 Мощность (л.с.)</label>
+                <input type="number" id="horsePower" value="150" step="5" min="0">
+                <div class="inline-hint">Для льготного утильсбора физлицам — не более 160 л.с.</div>
+            </div>
+
+            <div class="field-group">
+                <label>🏷️ Тип двигателя</label>
+                <select id="engineType">
+                    <option value="ice" selected>Бензин / Дизель (ДВС)</option>
+                    <option value="electric">Электро</option>
+                    <option value="hybrid">Гибрид (последовательный)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- правая колонка: всё в рублях -->
+        <div>
+            <div class="field-group">
+                <label>📄 Таможенный брокер (RUB)</label>
+                <input type="number" id="brokerFee" value="75000" step="1000" min="0">
+                <div class="inline-hint">Услуги брокера, СВХ, оформление. Ориентир: 65 000–95 000 ₽.</div>
+            </div>
+
+            <div class="field-group">
+                <label>📦 Логистика по России (RUB)</label>
+                <input type="number" id="russiaLogistics" value="180000" step="10000" min="0">
+                <div class="inline-hint">Доставка до вашего города (Владивосток → Москва ~200–250 тыс. ₽)</div>
+            </div>
+
+            <div class="field-group">
+                <label>🛃 Таможенный сбор (RUB)</label>
+                <input type="number" id="customsFee" value="5000" step="500" min="0">
+                <div class="inline-hint">Фиксированный сбор за оформление (зависит от стоимости)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Курсы валют -->
+    <div class="rates-box">
+        <div class="rates-title">💱 Курсы валют к рублю (задайте актуальные)</div>
+        <div class="field-group">
+            <label id="localRateLabel">Курс JPY → RUB</label>
+            <input type="number" id="localRate" value="0.62" step="0.001" min="0.0001">
+            <div class="inline-hint">1 йена в рублях. Для Китая — CNY, для Кореи — KRW.</div>
+        </div>
+        <div class="field-group">
+            <label>Курс EUR → RUB</label>
+            <input type="number" id="eurRate" value="100" step="0.5" min="1">
+            <div class="inline-hint">Для расчёта таможенной пошлины.</div>
+        </div>
+        <div class="field-group">
+            <label>Курс USD → RUB (только для справки)</label>
+            <input type="number" id="usdRate" value="92" step="0.5" min="1">
+            <div class="inline-hint">Используется для дублирования итога в USD.</div>
+        </div>
+    </div>
+
+    <button class="btn-calc" id="calcBtn">Рассчитать полную стоимость</button>
+
+    <!-- Результаты -->
+    <div class="result-panel" id="resultPanel">
+        <div class="result-item">
+            <div class="result-label">Авто + экспорт</div>
+            <div class="result-value" id="resBase">— ₽<small id="resBaseLocal"></small></div>
+        </div>
+        <div class="result-item">
+            <div class="result-label">Таможня + утиль + сбор</div>
+            <div class="result-value" id="resCustoms">— ₽</div>
+        </div>
+        <div class="result-item">
+            <div class="result-label">Брокер + логистика РФ</div>
+            <div class="result-value" id="resLogistics">— ₽</div>
+        </div>
+        <div class="result-item result-total">
+            <div class="result-label">ИТОГО</div>
+            <div class="result-value" id="resTotal">— ₽</div>
+            <div class="inline-hint" id="resTotalUsd" style="color:#d4e6ff; margin-top:6px;">—</div>
+        </div>
+    </div>
+    <div class="note">* Расчёт ориентировочный. Утильсбор для физлиц с мощностью ≤160 л.с. — льготный (3 400 / 5 200 ₽). Для мощности >160 л.с. или коммерческого ввоза — полный утильсбор. Пошлина рассчитана по упрощённой сетке.</div>
+</div>
+
+<footer class="site-footer">
+    Калькулятор носит информационный характер и не является публичной офертой. Актуальные курсы валют и таможенные ставки уточняйте у брокера.
+</footer>
+
+<script>
+    // ----- Конфигурация по странам -----
+    const COUNTRIES = {
+        japan: {
+            currency: 'JPY',
+            rateLabel: 'Курс JPY → RUB',
+            defaultRate: 0.62,
+            defaultPrice: 2200000,
+            defaultExportLog: 180000,
+            priceHint: 'Цена в йенах (JPY), как на аукционе/у продавца.',
+            logHint: 'Аукционные сборы, доставка до порта, оформление — в йенах.'
+        },
+        china: {
+            currency: 'CNY',
+            rateLabel: 'Курс CNY → RUB',
+            defaultRate: 12.8,
+            defaultPrice: 105000,
+            defaultExportLog: 6500,
+            priceHint: 'Цена в юанях (CNY).',
+            logHint: 'Логистика до порта, оформление, аукционные сборы — в юанях.'
+        },
+        korea: {
+            currency: 'KRW',
+            rateLabel: 'Курс KRW → RUB',
+            defaultRate: 0.068,
+            defaultPrice: 20500000,
+            defaultExportLog: 1450000,
+            priceHint: 'Цена в вонах (KRW).',
+            logHint: 'Логистика до порта, оформление, аукционные сборы — в вонах.'
+        }
+    };
+
+    const state = { country: 'japan' };
+
+    // ----- DOM -----
+    const countryBtns        = document.querySelectorAll('.country-btn');
+    const priceCurrencyBadge = document.getElementById('priceCurrencyBadge');
+    const logCurrencyBadge   = document.getElementById('logCurrencyBadge');
+    const priceHint          = document.getElementById('priceHint');
+    const logHint            = document.getElementById('logHint');
+    const localRateLabel     = document.getElementById('localRateLabel');
+
+    const carPriceInput        = document.getElementById('carPrice');
+    const exportLogisticsInput = document.getElementById('exportLogistics');
+    const localRateInput       = document.getElementById('localRate');
+    const usdRateInput         = document.getElementById('usdRate');
+    const eurRateInput         = document.getElementById('eurRate');
+    const carAgeSelect         = document.getElementById('carAge');
+    const engineVolumeInput    = document.getElementById('engineVolume');
+    const horsePowerInput      = document.getElementById('horsePower');
+    const engineTypeSelect     = document.getElementById('engineType');
+    const brokerFeeInput       = document.getElementById('brokerFee');
+    const russiaLogisticsInput = document.getElementById('russiaLogistics');
+    const customsFeeInput      = document.getElementById('customsFee');
+
+    const resBase      = document.getElementById('resBase');
+    const resCustoms   = document.getElementById('resCustoms');
+    const resLogistics = document.getElementById('resLogistics');
+    const resTotal     = document.getElementById('resTotal');
+    const resTotalUsd  = document.getElementById('resTotalUsd');
+
+    // ----- Применение настроек страны -----
+    function applyCountry(countryKey) {
+        const cfg = COUNTRIES[countryKey];
+        state.country = countryKey;
+
+        priceCurrencyBadge.textContent = cfg.currency;
+        logCurrencyBadge.textContent   = cfg.currency;
+        localRateLabel.textContent     = cfg.rateLabel;
+
+        priceHint.textContent = cfg.priceHint;
+        logHint.textContent   = cfg.logHint;
+
+        carPriceInput.value        = cfg.defaultPrice;
+        exportLogisticsInput.value = cfg.defaultExportLog;
+        localRateInput.value       = cfg.defaultRate;
+
+        countryBtns.forEach(b => b.classList.toggle('active', b.dataset.country === countryKey));
+
+        calculate();
+    }
+
+    // ----- Утильсбор -----
+    function calculateRecyclingFee(age, volume, hp, engineType) {
+        const isLuxury = (engineType === 'electric') ? (hp > 80) : (hp > 160);
+
+        if (isLuxury) {
+            if (age === 'new') {
+                if (engineType === 'electric') return 800800;
+                if (volume <= 2000) return 900000;
+                if (volume <= 3000) return 1500000;
+                return 2200000;
+            } else {
+                if (engineType === 'electric') return 1400000;
+                if (volume <= 2000) return 1409000;
+                if (volume <= 3000) return 2300000;
+                return 3400000;
+            }
+        } else {
+            return age === 'new' ? 3400 : 5200;
+        }
+    }
+
+    // ----- Пошлина (упрощённо, в рублях) -----
+    function calculateCustomsDuty(age, volume, priceLocal, localRate, eurRate) {
+        const priceRub = priceLocal * localRate;
+        const priceEur = priceRub / eurRate;
+
+        let dutyEur = 0;
+
+        if (age === 'new') {
+            if (priceEur < 8500)          dutyEur = Math.max(priceEur * 0.54, volume * 2.5);
+            else if (priceEur < 16700)    dutyEur = Math.max(priceEur * 0.48, volume * 3.5);
+            else if (priceEur < 42300)    dutyEur = Math.max(priceEur * 0.48, volume * 5.5);
+            else                          dutyEur = Math.max(priceEur * 0.48, volume * 7.5);
+        } else if (age === 'mid') {
+            if (volume <= 1000)      dutyEur = volume * 1.5;
+            else if (volume <= 1500) dutyEur = volume * 1.7;
+            else if (volume <= 1800) dutyEur = volume * 2.5;
+            else if (volume <= 2300) dutyEur = volume * 2.7;
+            else if (volume <= 3000) dutyEur = volume * 3.0;
+            else                     dutyEur = volume * 3.6;
+        } else {
+            if (volume <= 1000)      dutyEur = volume * 3.0;
+            else if (volume <= 1500) dutyEur = volume * 3.2;
+            else if (volume <= 1800) dutyEur = volume * 3.5;
+            else if (volume <= 2300) dutyEur = volume * 4.8;
+            else if (volume <= 3000) dutyEur = volume * 5.0;
+            else                     dutyEur = volume * 5.7;
+        }
+
+        return dutyEur * eurRate;
+    }
+
+    // ----- Основной расчёт -----
+    function calculate() {
+        const cfg = COUNTRIES[state.country];
+
+        const priceLocal      = parseFloat(carPriceInput.value) || 0;
+        const exportLogLocal  = parseFloat(exportLogisticsInput.value) || 0;
+        const localRate       = parseFloat(localRateInput.value) || 0.0001;
+        const usdRate         = parseFloat(usdRateInput.value) || 1;
+        const eurRate         = parseFloat(eurRateInput.value) || 1;
+        const brokerFeeRub    = parseFloat(brokerFeeInput.value) || 0;
+        const russiaLogistics = parseFloat(russiaLogisticsInput.value) || 0;
+        const customsFeeRub   = parseFloat(customsFeeInput.value) || 0;
+
+        const carAge     = carAgeSelect.value;
+        const volume     = parseFloat(engineVolumeInput.value) || 0;
+        const hp         = parseFloat(horsePowerInput.value) || 0;
+        const engineType = engineTypeSelect.value;
+
+        const baseLocal = priceLocal + exportLogLocal;
+        const baseRub   = baseLocal * localRate;
+
+        const dutyRub         = calculateCustomsDuty(carAge, volume, priceLocal, localRate, eurRate);
+        const recyclingRub    = calculateRecyclingFee(carAge, volume, hp, engineType);
+        const customsTotalRub = dutyRub + recyclingRub + customsFeeRub;
+
+        const logisticsTotalRub = brokerFeeRub + russiaLogistics;
+
+        const totalRub = baseRub + customsTotalRub + logisticsTotalRub;
+        const totalUsd = totalRub / usdRate;
+
+        const fmtRub   = (n) => new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(n);
+        const fmtUsd   = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
+        const fmtLocal = (n) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(n);
+
+        resBase.innerHTML = fmtRub(baseRub) +
+            `<small>≈ ${fmtLocal(baseLocal)} ${cfg.currency}</small>`;
+        resCustoms.textContent   = fmtRub(customsTotalRub);
+        resLogistics.textContent = fmtRub(logisticsTotalRub);
+        resTotal.textContent     = fmtRub(totalRub);
+        resTotalUsd.textContent  = `≈ ${fmtUsd(totalUsd)}`;
+    }
+
+    // ----- Слушатели -----
+    countryBtns.forEach(btn => {
+        btn.addEventListener('click', () => applyCountry(btn.dataset.country));
+    });
+
+    document.getElementById('calcBtn').addEventListener('click', calculate);
+    localRateInput.addEventListener('input', calculate);
+    eurRateInput.addEventListener('input', calculate);
+    usdRateInput.addEventListener('input', calculate);
+
+    // Инициализация
+    window.addEventListener('DOMContentLoaded', () => applyCountry('japan'));
+</script>
+</body>
+</html>
